@@ -1,0 +1,3 @@
+id;especialidadeId;tipo;nome;valor;ativo
+1;2;CONSULTA;urulogia;100;true
+2;1;CONSULTA;Consulta;100;true
