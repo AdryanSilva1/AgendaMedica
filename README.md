@@ -1,11 +1,10 @@
-
 # 🩺 Agenda Médica
 
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.0-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
 ![Maven](https://img.shields.io/badge/Maven-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white)
-![CSV](https://img.shields.io/badge/Persistência-CSV-217346?style=for-the-badge)
-![Status](https://img.shields.io/badge/Status-Concluído-success?style=for-the-badge)
+![CSV](https://img.shields.io/badge/Persist%C3%AAncia-CSV-217346?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-Conclu%C3%ADdo-success?style=for-the-badge)
 
 ## 📖 Sobre o projeto
 
@@ -50,10 +49,12 @@ O sistema tem como objetivo facilitar o agendamento de consultas e a organizaç�
 | Tecnologia | Finalidade |
 |------------|------------|
 | Java 21 | Linguagem de programação |
-| Spring Boot | Desenvolvimento da API REST |
+| Spring Boot 3.5.0 | Desenvolvimento da API REST |
 | Maven | Gerenciamento de dependências |
 | CSV | Persistência dos dados |
 | IntelliJ IDEA | Ambiente de desenvolvimento |
+| JUnit 5 | Testes automatizados |
+| Mockito | Simulação de repositórios nos testes |
 
 ---
 
@@ -62,16 +63,26 @@ O sistema tem como objetivo facilitar o agendamento de consultas e a organizaç�
 ```text
 AgendaMedica/
 ├── dados/
+├── docs/
+│   ├── TP1.pdf
+│   ├── TP2.pdf
+│   ├── TP3.pdf
+│   ├── TP4.pdf
+│   ├── TP5.pdf
+│   └── testes-automatizados.png
 ├── src/
-│   └── main/
-│       └── java/
-│           └── br.edu.infnet/
-│               ├── controlador/
-│               ├── interfaceusuario/
-│               ├── modelo/
-│               ├── repositorio/
-│               ├── servico/
-│               └── Main.java
+│   ├── main/
+│   │   └── java/br/edu/infnet/
+│   │       ├── controlador/
+│   │       ├── interfaceusuario/
+│   │       ├── modelo/
+│   │       ├── repositorio/
+│   │       ├── servico/
+│   │       └── Main.java
+│   └── test/
+│       └── java/br/edu/infnet/
+│           ├── modelo/
+│           └── servico/
 ├── pom.xml
 └── README.md
 ```
@@ -83,6 +94,17 @@ AgendaMedica/
 | modelo | Entidades do sistema |
 | repositorio | Leitura e gravação dos dados |
 | servico | Regras de negócio |
+
+### Documentação acadêmica
+
+A pasta `docs/` contém os cinco TPs revisados e a captura de tela da execução dos testes automatizados.
+
+- [TP1 — Levantamento de requisitos](docs/TP1.pdf)
+- [TP2 — Casos de uso](docs/TP2.pdf)
+- [TP3 — Modelagem de classes e persistência](docs/TP3.pdf)
+- [TP4 — Alterações de requisitos](docs/TP4.pdf)
+- [TP5 — Implementação final e testes](docs/TP5.pdf)
+- [Evidência dos testes automatizados](docs/testes-automatizados.png)
 
 ---
 
@@ -104,9 +126,9 @@ flowchart TD
 
 ### Pré-requisitos
 
-- Java 21
-- Maven
-- IntelliJ IDEA
+- Java 21.
+- Maven.
+- IntelliJ IDEA.
 
 ### Passo a passo
 
@@ -128,9 +150,39 @@ No primeiro acesso, será possível cadastrar o administrador inicial do sistema
 
 ## 💾 Persistência dos dados
 
-Os dados são armazenados em arquivos CSV na pasta `dados`.
+Os dados são armazenados em arquivos CSV na pasta `dados/`.
 
 Dessa forma, os registros são mantidos mesmo após o encerramento do sistema, sem a necessidade de instalar um banco de dados externo.
+
+---
+
+## 🧪 Testes automatizados
+
+Os testes foram desenvolvidos com JUnit 5 e Mockito para verificar o comportamento das entidades e as principais regras de negócio. Nos testes dos serviços, os repositórios são simulados para evitar alterações nos arquivos CSV reais.
+
+| Classe | Testes |
+|--------|-------:|
+| EspecialidadeTest | 3 |
+| DisponibilidadeTest | 2 |
+| HorarioConsultaTest | 5 |
+| ConsultaTest | 5 |
+| EspecialidadeServicoTest | 6 |
+| AgendaServicoTest | 7 |
+| **Total** | **28** |
+
+**Resultado da execução local:** 28 testes aprovados, sem falhas, erros ou testes ignorados (`BUILD SUCCESS`).
+
+A captura de tela da execução está disponível em [docs/testes-automatizados.png](docs/testes-automatizados.png).
+
+### Como executar os testes
+
+No IntelliJ IDEA, clique com o botão direito na pasta `src/test/java` e selecione a opção de executar todos os testes.
+
+Também é possível executar pelo terminal, na raiz do projeto, caso o Maven esteja instalado e configurado:
+
+```bash
+mvn test
+```
 
 ---
 
@@ -141,6 +193,8 @@ Dessa forma, os registros são mantidos mesmo após o encerramento do sistema, s
 - As notificações automáticas foram retiradas devido à complexidade de integração com serviços externos.
 - A consulta de preços de exames foi retirada, pois o consultório não realiza exames, apenas orienta os pacientes sobre os locais onde podem realizá-los.
 - Os valores das consultas são definidos por especialidade médica, mantendo as consultas de retorno gratuitas.
+- O valor e a situação do preço são armazenados diretamente em `especialidades.csv`, nos campos `valorConsulta` e `precoAtivo`, sem uma entidade ou arquivo separado de preços.
+- A primeira consulta utiliza o preço ativo da especialidade selecionada. O reagendamento mantém o valor original da consulta.
 
 ---
 
@@ -151,6 +205,7 @@ Dessa forma, os registros são mantidos mesmo após o encerramento do sistema, s
 - [x] TP3 — Modelagem de classes e relacionamentos.
 - [x] TP4 — Alterações de requisitos.
 - [x] TP5 — Implementação final do sistema.
+- [x] Revisão do código e inclusão dos testes automatizados.
 
 ---
 
@@ -162,7 +217,7 @@ Dessa forma, os registros são mantidos mesmo após o encerramento do sistema, s
 | Graduação | Análise e Desenvolvimento de Sistemas |
 | Disciplina | Projeto de Bloco: Desenvolvimento Back-End |
 | Metodologia | RUP — Rational Unified Process |
-| Etapa | TP5 |
+| Etapa | Entrega final do Projeto de Bloco |
 | Ano | 2026 |
 
 ---
