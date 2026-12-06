@@ -99,13 +99,12 @@ AgendaMedica/
 
 A pasta `docs/` contém os cinco TPs revisados e a captura de tela da execução dos testes automatizados.
 
-- [TP1 — Levantamento de requisitos](docs/TP1.pdf)
-- [TP2 — Casos de uso](docs/TP2.pdf)
-- [TP3 — Modelagem de classes e persistência](docs/TP3.pdf)
-- [TP4 — Alterações de requisitos](docs/TP4.pdf)
-- [TP5 — Implementação final e testes](docs/TP5.pdf)
+- [TP1 — Levantamento de requisitos](docs/Adryan_SilvaSantos_PB_TP1.pdf)
+- [TP2 — Casos de uso](docs/Adryan_SilvaSantos_PB_TP2.pdf)
+- [TP3 — Modelagem de classes e persistência](docs/Adryan_SilvaSantos_PB_TP3.pdf)
+- [TP4 — Alterações de requisitos](docs/Adryan_SilvaSantos_PB_TP4.pdf)
+- [TP5 — Implementação final e testes](docs/adryan_santos_PB_TP5.pdf)
 - [Evidência dos testes automatizados](docs/testes-automatizados.png)
-
 ---
 
 ## 🔄 Funcionamento do sistema
