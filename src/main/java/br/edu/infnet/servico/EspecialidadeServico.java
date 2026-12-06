@@ -4,6 +4,7 @@ import br.edu.infnet.modelo.Especialidade;
 import br.edu.infnet.repositorio.EspecialidadeRepositorio;
 import org.springframework.stereotype.Service;
 import java.util.List;
+import java.math.BigDecimal;
 
 @Service
 public class EspecialidadeServico {
@@ -57,4 +58,22 @@ public class EspecialidadeServico {
 
         return especialidade;
     }
+
+    // Altera o valor da consulta da especialidade
+    public synchronized Especialidade alterarPreco(int id, BigDecimal valor, boolean ativo) {
+
+        if (valor == null || valor.signum() < 0) {
+            throw new IllegalArgumentException("Valor invalido.");
+        }
+
+        Especialidade especialidade = buscarPorId(id);
+
+        especialidade.setValorConsulta(valor);
+        especialidade.setPrecoAtivo(ativo);
+
+        repositorio.atualizar(especialidade);
+
+        return especialidade;
+    }
+
 }

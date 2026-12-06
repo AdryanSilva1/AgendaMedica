@@ -243,7 +243,7 @@ public class MenuAdministrador {
     private void alterarPreco() throws Exception {
         api.mostrar(api.consultar("/precos/todos"));
 
-        int id = numero("ID do preco");
+        int id = numero("ID da especialidade");
         BigDecimal valor = lerValor("Novo valor");
 
         String resposta = ler("Manter preco ativo? (S/N)");

@@ -1,15 +1,14 @@
+
 package br.edu.infnet.controlador;
 
 import br.edu.infnet.modelo.Administrador;
 import br.edu.infnet.modelo.Paciente;
 import br.edu.infnet.modelo.Medico;
 import br.edu.infnet.modelo.Especialidade;
-import br.edu.infnet.modelo.ItemPreco;
 import br.edu.infnet.servico.AdministradorServico;
 import br.edu.infnet.servico.PacienteServico;
 import br.edu.infnet.servico.MedicoServico;
 import br.edu.infnet.servico.EspecialidadeServico;
-import br.edu.infnet.servico.AgendaServico;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 import java.math.BigDecimal;
@@ -26,17 +25,15 @@ public class CadastroControlador {
     private final MedicoServico medicos;
     private final AdministradorServico administradores;
     private final EspecialidadeServico especialidades;
-    private final AgendaServico agenda;
     private final AutenticacaoControlador autenticacao;
 
     public CadastroControlador(PacienteServico pacientes, MedicoServico medicos,
                                AdministradorServico administradores, EspecialidadeServico especialidades,
-                               AgendaServico agenda, AutenticacaoControlador autenticacao) {
+                               AutenticacaoControlador autenticacao) {
         this.pacientes = pacientes;
         this.medicos = medicos;
         this.administradores = administradores;
         this.especialidades = especialidades;
-        this.agenda = agenda;
         this.autenticacao = autenticacao;
     }
 
@@ -46,8 +43,7 @@ public class CadastroControlador {
 
     public record EspecialidadeDados(String nome, String descricao, BigDecimal valor) {}
 
-    public record Preco(Integer especialidadeId, String tipo,
-                        String nome, BigDecimal valor, boolean ativo) {}
+    public record Preco(BigDecimal valor, boolean ativo) {}
 
     @ExceptionHandler(IllegalArgumentException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -137,10 +133,7 @@ public class CadastroControlador {
 
         Especialidade especialidade = especialidades.cadastrar(dados.nome(), dados.descricao());
 
-        agenda.cadastrarPreco(especialidade.getId(), "CONSULTA",
-                especialidade.getNome(), valor);
-
-        return especialidade;
+        return especialidades.alterarPreco(especialidade.getId(), valor, true);
     }
 
     @GetMapping("/especialidades")
@@ -150,32 +143,30 @@ public class CadastroControlador {
 
     // Consulta os precos ativos
     @GetMapping("/precos")
-    public List<ItemPreco> precos() {
-        return agenda.precos(false);
+    public List<Especialidade> precos() {
+        List<Especialidade> lista = new ArrayList<>();
+
+        for (Especialidade especialidade : especialidades.listar()) {
+            if (especialidade.isPrecoAtivo()) {
+                lista.add(especialidade);
+            }
+        }
+
+        return lista;
     }
 
     // Consulta todos os precos
     @GetMapping("/precos/todos")
-    public List<ItemPreco> todosPrecos(@RequestHeader("X-Token") String token) {
+    public List<Especialidade> todosPrecos(@RequestHeader("X-Token") String token) {
         autenticacao.exigir(token, "ADMINISTRADOR");
-        return agenda.precos(true);
-    }
-
-    // Cadastro de preco
-    @PostMapping("/precos")
-    public ItemPreco preco(@RequestHeader("X-Token") String token,
-                           @RequestBody Preco dados) {
-        autenticacao.exigir(token, "ADMINISTRADOR");
-
-        return agenda.cadastrarPreco(dados.especialidadeId(),
-                dados.tipo(), dados.nome(), dados.valor());
+        return especialidades.listar();
     }
 
     // Altera o valor e o status do preco
     @PutMapping("/precos/{id}")
-    public ItemPreco alterarPreco(@RequestHeader("X-Token") String token,
-                                  @PathVariable int id, @RequestBody Preco dados) {
+    public Especialidade alterarPreco(@RequestHeader("X-Token") String token,
+                                      @PathVariable int id, @RequestBody Preco dados) {
         autenticacao.exigir(token, "ADMINISTRADOR");
-        return agenda.alterarPreco(id, dados.valor(), dados.ativo());
+        return especialidades.alterarPreco(id, dados.valor(), dados.ativo());
     }
 }

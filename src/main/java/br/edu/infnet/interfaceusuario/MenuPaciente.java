@@ -178,13 +178,13 @@ public class MenuPaciente {
         int opcao = numero("Tipo de consulta");
 
         String tipo;
-        Integer precoId = null;
+        Integer especialidadeId = null;
 
         if (opcao == 1) {
             tipo = "PRIMEIRA";
 
             api.mostrar(api.consultar("/precos"));
-            precoId = numero("ID do preco");
+            especialidadeId = numero("ID da especialidade");
 
         } else if (opcao == 2) {
             tipo = "RETORNO";
@@ -197,7 +197,7 @@ public class MenuPaciente {
         Map<String, Object> dados = api.dados(
                 "horarioId", horarioId,
                 "tipo", tipo,
-                "precoId", precoId);
+                "especialidadeId", especialidadeId);
 
         api.mostrar(api.enviar("/consultas", dados));
     }

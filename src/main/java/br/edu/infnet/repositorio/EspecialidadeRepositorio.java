@@ -5,7 +5,7 @@ import br.edu.infnet.modelo.Especialidade;
 public class EspecialidadeRepositorio extends RepositorioCsv<Especialidade> {
 
     public EspecialidadeRepositorio() {
-        super("dados/especialidades.csv", "id;nome;descricao");
+        super("dados/especialidades.csv", "id;nome;descricao;valorConsulta;precoAtivo");
     }
 
     // Converte uma linha do CSV em uma especialidade

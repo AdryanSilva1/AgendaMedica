@@ -28,7 +28,7 @@ public class AgendaControlador {
     public record DisponibilidadeDados(LocalDate data, LocalTime inicio,
                                        LocalTime fim, int duracao) {}
 
-    public record Agendamento(int horarioId, String tipo, Integer precoId) {}
+    public record Agendamento(int horarioId, String tipo, Integer especialidadeId) {}
 
     public record Reagendamento(int horarioId) {}
 
@@ -96,7 +96,7 @@ public class AgendaControlador {
         int pacienteId = sessao.id();
 
         return agenda.agendar(pacienteId, dados.horarioId(),
-                dados.tipo(), dados.precoId());
+                dados.tipo(), dados.especialidadeId());
     }
 
     // Verifica se o paciente pode alterar a consulta

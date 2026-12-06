@@ -10,13 +10,13 @@ import java.util.*;
 @Service
 public class AgendaServico {
 
-    private final DisponibilidadeRepositorio disponibilidades = new DisponibilidadeRepositorio();
-    private final HorarioConsultaRepositorio horarios = new HorarioConsultaRepositorio();
-    private final ConsultaRepositorio consultas = new ConsultaRepositorio();
-    private final AtendimentoRepositorio atendimentos = new AtendimentoRepositorio();
-    private final ItemPrecoRepositorio precos = new ItemPrecoRepositorio();
-    private final MedicoRepositorio medicos = new MedicoRepositorio();
-    private final PacienteRepositorio pacientes = new PacienteRepositorio();
+    private DisponibilidadeRepositorio disponibilidades = new DisponibilidadeRepositorio();
+    private HorarioConsultaRepositorio horarios = new HorarioConsultaRepositorio();
+    private ConsultaRepositorio consultas = new ConsultaRepositorio();
+    private AtendimentoRepositorio atendimentos = new AtendimentoRepositorio();
+    private EspecialidadeRepositorio especialidades = new EspecialidadeRepositorio();
+    private MedicoRepositorio medicos = new MedicoRepositorio();
+    private PacienteRepositorio pacientes = new PacienteRepositorio();
 
     private <T> T exigir(T objeto) {
         if (objeto == null) {
@@ -136,7 +136,7 @@ public class AgendaServico {
     }
 
     // Agenda uma consulta
-    public synchronized Consulta agendar(int paciente, int horario, String tipo, Integer precoId) {
+    public synchronized Consulta agendar(int paciente, int horario, String tipo, Integer especialidadeId) {
         exigir(pacientes.buscarPorId(paciente));
 
         HorarioConsulta horarioConsulta = exigir(horarios.buscarPorId(horario));
@@ -148,19 +148,17 @@ public class AgendaServico {
         BigDecimal valor = BigDecimal.ZERO;
 
         if (tipo.equals("PRIMEIRA")) {
-            validar(precoId != null, "Informe o preco da consulta.");
+            validar(especialidadeId != null, "Informe a especialidade.");
 
-            ItemPreco preco = exigir(precos.buscarPorId(precoId));
+            Especialidade especialidade = exigir(especialidades.buscarPorId(especialidadeId));
 
-            validar(preco.isAtivo(), "Preco incompativel.");
-            validar(preco.getTipo().equals("CONSULTA"), "Preco incompativel.");
-            validar(preco.getEspecialidadeId() != null, "Preco incompativel.");
+            validar(especialidade.isPrecoAtivo(), "Preco indisponivel.");
 
             int medicoId = medicoDoHorario(horario);
 
-            validar(possuiEspecialidade(medicoId, preco.getEspecialidadeId()), "Preco incompativel.");
+            validar(possuiEspecialidade(medicoId, especialidadeId), "Especialidade incompativel.");
 
-            valor = preco.getValor();
+            valor = especialidade.getValorConsulta();
         }
 
         Consulta consulta = new Consulta(consultas.proximoId(), paciente, horario, tipo, valor);
@@ -334,61 +332,6 @@ public class AgendaServico {
     // Valida textos armazenados nos arquivos CSV
     private void texto(String valor) {
         validar(valor != null && !valor.contains(";") && !valor.contains("\n") && !valor.contains("\r"), "Texto invalido para CSV.");
-    }
-
-    public synchronized ItemPreco cadastrarPreco(Integer especialidade, String tipo, String nome, BigDecimal valor) {
-        texto(nome);
-
-        validar(!nome.isBlank(), "Preco invalido.");
-        validar(valor != null && valor.signum() >= 0, "Preco invalido.");
-        validar("CONSULTA".equals(tipo), "Preco invalido.");
-        validar(especialidade != null, "Especialidade obrigatoria.");
-
-        EspecialidadeRepositorio repositorio = new EspecialidadeRepositorio();
-        exigir(repositorio.buscarPorId(especialidade));
-
-        for (ItemPreco preco : precos.listar()) {
-            if (preco.getTipo().equals("CONSULTA") && especialidade.equals(preco.getEspecialidadeId())) {
-                throw new IllegalArgumentException("Especialidade ja possui preco. Utilize a alteracao.");
-            }
-        }
-
-        ItemPreco preco = new ItemPreco(precos.proximoId(), especialidade, tipo, nome, valor);
-
-        precos.adicionar(preco);
-        return preco;
-    }
-
-    public synchronized ItemPreco alterarPreco(int id, BigDecimal valor, boolean ativo) {
-        ItemPreco preco = exigir(precos.buscarPorId(id));
-
-        validar(preco.getTipo().equals("CONSULTA"), "Apenas precos de consulta.");
-        validar(valor != null && valor.signum() >= 0, "Valor invalido.");
-
-        preco.alterarValor(valor);
-
-        if (ativo) {
-            preco.ativar();
-        } else {
-            preco.desativar();
-        }
-
-        precos.atualizar(preco);
-        return preco;
-    }
-
-    public List<ItemPreco> precos(boolean todos) {
-        List<ItemPreco> resultado = new ArrayList<>();
-
-        for (ItemPreco preco : precos.listar()) {
-            if (preco.getTipo().equals("CONSULTA")) {
-                if (todos || preco.isAtivo()) {
-                    resultado.add(preco);
-                }
-            }
-        }
-
-        return resultado;
     }
 }
 
